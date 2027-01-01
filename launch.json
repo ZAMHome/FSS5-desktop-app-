@@ -1,0 +1,30 @@
+{
+    "contractVersion":  1,
+    "executable":  "Fusion/x-haptic-engine-fusion.exe",
+    "args":  [
+                 "--root",
+                 "{root}/Fusion",
+                 "--config",
+                 "{root}/config/processing/audio",
+                 "--records-root",
+                 "{root}/records",
+                 "--port",
+                 "{fusionPort}",
+                 "--no-browser",
+                 "--no-static",
+                 "--view",
+                 "release",
+                 "--embedded-audio",
+                 "{root}/XAudioSplit/app",
+                 "{root}/config",
+                 "{dataRoot}/game_runtime"
+             ],
+    "ports":  {
+                  "audio":  18823,
+                  "fusionPlusOne":  18822,
+                  "fusion":  18821
+              },
+    "abi":  "0x00020100",
+    "webuiBundled":  false,
+    "headless":  false
+}
