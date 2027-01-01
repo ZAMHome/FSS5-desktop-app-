@@ -1,1 +1,0 @@
-import{i as e}from"./react-redux-BFUtEVOx.js";import{t}from"./KeyboardSessionSurface-DNUixKMS.js";import{r as n}from"./vendor-CRUvlNW8.js";var r=n();function i(){let n=e(e=>e.global.language);return(0,r.jsx)(t,{host:`desktop`,locale:n})}export{i as default};

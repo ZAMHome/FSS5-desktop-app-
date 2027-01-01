@@ -1,1 +1,0 @@
-import{t as e}from"./Enum_pb-8uPmBLY9.js";var t=t=>t===e.Controller?`/legacy-controller`:t===e.Charger?`/dock`:t==e.Cooler?`/cooler`:t===e.Keyboard?`/keyboard/index`:`/legacy-controller`;export{t};
