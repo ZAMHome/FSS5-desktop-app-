@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-BCiCTKAo.js";import{i as t}from"./vendor-CRUvlNW8.js";var n=e(t());function r(e){var t=(0,n.useRef)(e);return t.current=e,t}export{r as t};

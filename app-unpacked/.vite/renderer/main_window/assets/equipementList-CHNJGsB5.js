@@ -1,0 +1,1 @@
+import{t as e}from"./api-QeT6lUqZ.js";var t=t=>e.get(`/product/list`,t);export{t};

@@ -1,0 +1,16 @@
+{
+  "name": "FlydigiSpaceStation",
+  "productName": "Flydigi Space Station",
+  "version": "5.1.0.13",
+  "description": "Electron + React Desktop Application",
+  "main": ".vite/build/main.js",
+  "dependencies": {
+    "@controller/xhaptics-engine": "0.0.0",
+    "@flydigi/mall": "0.0.0",
+    "@flydigi/member": "0.0.0",
+    "@flydigi/privacy": "0.0.0",
+    "@flydigi/shell": "0.0.0",
+    "@flydigi/ui": "0.0.0",
+    "@space-station/desktop-scaffold": "0.0.0"
+  }
+}
