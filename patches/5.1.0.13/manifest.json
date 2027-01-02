@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "application_version": "5.1.0.13",
+  "status": "source-extraction",
+  "baseline": {
+    "assets/index-CLoJfle1.js": {
+      "blob_sha": "da71c13967da50070e4e8b103d152c955dce2dc3",
+      "ref": "a52af8717449"
+    },
+    "assets/XHapticsPage-CTJ4efRf.js": {
+      "blob_sha": "14f81f103da9cab6c8e02c0df9b1f0ba58047e83",
+      "ref": "b6fa5970ebb5"
+    },
+    "assets/XHapticsPage-BAPphTTC.css": {
+      "blob_sha": "bc33122ec272b9c11ae0b241a5eadc368074f41b",
+      "ref": "b6fa5970ebb5"
+    },
+    "assets/i18n-DZBUGHTE.js": {
+      "blob_sha": "c76442f1966bb1c4ec8a04f1d29dd63e762dbc58",
+      "note": "No independent source diff found; retained in version output, not a patch payload."
+    }
+  },
+  "patches": [
+    {
+      "file": "desktop-localization.js",
+      "target": "assets/index-*.js",
+      "kind": "dictionary-payloads"
+    },
+    {
+      "file": "xhaptics-localization.js",
+      "target": "assets/XHapticsPage-*.js",
+      "kind": "dictionary-and-render-helper"
+    },
+    {
+      "file": "xhaptics-overrides.css",
+      "target": "assets/XHapticsPage-*.css",
+      "kind": "append"
+    }
+  ],
+  "notes": [
+    "The current Version/5.1.0.13 output files are not modified by extraction.",
+    "This is a separated source layer, not yet a cross-version automatic patcher.",
+    "A future patcher must validate anchors and fail closed when a new official bundle differs."
+  ]
+}
