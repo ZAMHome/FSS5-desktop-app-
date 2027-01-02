@@ -1,0 +1,17 @@
+{
+  "application_version": "5.1.0.13",
+  "description": "Русифицированные ресурсы Flydigi Space Station. Имена файлов сохраняют оригинальные хеши официальной сборки.",
+  "install": {
+    "assets": "C:\\\\Program Files\\\\Flydigi Space Station\\\\resources\\\\app.asar\\\\.vite\\\\renderer\\\\main_window\\\\assets\\\\",
+    "translation": "C:\\\\Program Files\\\\Flydigi Space Station\\\\resources\\\\app.asar\\\\.vite\\\\renderer\\\\main_window\\\\locales\\\\ru\\\\"
+  },
+  "files": {
+    "assets": [
+      "XHapticsPage-BAPphTTC.css",
+      "XHapticsPage-CTJ4efRf.js",
+      "i18n-DZBUGHTE.js",
+      "index-CLoJfle1.js"
+    ],
+    "translation": "locales/ru/translation.json"
+  }
+}
