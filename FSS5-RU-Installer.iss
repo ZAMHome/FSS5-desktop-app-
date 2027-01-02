@@ -28,8 +28,7 @@ ReadyLabel2a=Автор ZAMHome
 ReadyLabel2b=Автор ZAMHome
 
 [Files]
-Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
-Source: "tools\Disable-FSS5-AsarCheck.ps1"; DestDir: "{tmp}\FSS5-RU\tools"; Flags: ignoreversion
+Source: "Install-FSS5-RU.js"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
 Source: "Version\5.1.0.13\manifest.json"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13"; Flags: ignoreversion
 Source: "Version\5.1.0.13\assets\index-CLoJfle1.js"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\assets"; Flags: ignoreversion
 Source: "Version\5.1.0.13\assets\i18n-DZBUGHTE.js"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\assets"; Flags: ignoreversion
@@ -77,27 +76,37 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
+  NodePath: String;
   ScriptPath: String;
   Params: String;
 begin
   if CurStep = ssPostInstall then
   begin
-    ScriptPath := ExpandConstant('{tmp}\FSS5-RU\Install-FSS5-RU.ps1');
-    Params := '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '"';
+    NodePath := ExpandConstant('{tmp}\FSS5-RU\Runtime\Node\node.exe');
+    ScriptPath := ExpandConstant('{tmp}\FSS5-RU\Install-FSS5-RU.js');
+    Params := '"' + ScriptPath + '" --install-root "' +
+      ExpandConstant('{autopf}\Flydigi Space Station') + '"';
 
-    if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_SHOW,
+    if not FileExists(NodePath) then
+    begin
+      MsgBox('В комплекте установщика не найден portable Node.js.' + #13#10 +
+        'Повторно скачайте установщик и запустите его ещё раз.',
+        mbCriticalError, MB_OK);
+      RaiseException('Не найден portable Node.js.');
+    end;
+
+    if not Exec(NodePath, Params, ExpandConstant('{tmp}\FSS5-RU'), SW_SHOW,
       ewWaitUntilTerminated, ResultCode) then
     begin
-      MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + #13#10 +
-        'Убедитесь, что установлен PowerShell 7 или новее, затем повторите запуск.',
+      MsgBox('Не удалось запустить встроенный компонент установки русификации.',
         mbCriticalError, MB_OK);
-      RaiseException('Не удалось запустить установщик патча.');
+      RaiseException('Не удалось запустить JavaScript-патчер.');
     end;
 
     if ResultCode <> 0 then
     begin
       MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + #13#10#13#10 +
-        'Подробности доступны в журнале установщика.',
+        'Подробности отображены в окне патчера.',
         mbCriticalError, MB_OK);
       RaiseException('Установка патча не выполнена.');
     end;
