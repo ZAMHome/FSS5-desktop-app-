@@ -27,8 +27,13 @@ function Get-GitBlobSha([string]$Path) {
     finally { $sha.Dispose() }
 }
 
+$NodeExe = Join-Path $ResourceRoot "Runtime\Node\node.exe"
+$AsarCli = Join-Path $ResourceRoot "Runtime\Node\node_modules\@electron\asar\bin\asar.js"
+
 function Invoke-Asar([string[]]$Arguments) {
-    $output = & npx --yes "@electron/asar" @Arguments 2>&1
+    if (-not (Test-Path -LiteralPath $NodeExe -PathType Leaf)) { throw "В комплекте установщика не найден Node.js: $NodeExe" }
+    if (-not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { throw "В комплекте установщика не найден @electron/asar: $AsarCli" }
+    $output = & $NodeExe $AsarCli @Arguments 2>&1
     $code = $LASTEXITCODE
     $text = ($output | ForEach-Object { "$_" }) -join [Environment]::NewLine
     if ($code -ne 0) { throw ("Команда @electron/asar завершилась с кодом {0}. {1}" -f $code, $text) }
@@ -190,7 +195,8 @@ try {
     foreach ($asset in $assetFiles) {
         if (-not (Test-Path -LiteralPath $asset.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($asset.Source)" }
     }
-    if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Fail "Не найден npx. Установите Node.js с npm и добавьте его в PATH." }
+    if (-not (Test-Path -LiteralPath $NodeExe -PathType Leaf)) { Fail "В комплекте установщика отсутствует Node.js." }
+    if (-not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { Fail "В комплекте установщика отсутствует @electron/asar." }
     $pwsh = Get-Command pwsh.exe -ErrorAction SilentlyContinue
     if (-not $pwsh) { Fail "Не найден PowerShell 7 (pwsh.exe)." }
 
