@@ -36,9 +36,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to prepare bundled @electron/asar."
           }
-          $asarCli = Join-Path $runtimeRoot "node_modules\@electron\asar\bin\asar.js"
-          if (-not (Test-Path -LiteralPath $asarCli)) {
-            throw "Bundled @electron/asar CLI was not found."
+          $packageJsonPath = Join-Path $runtimeRoot "node_modules\@electron\asar\package.json"
+          if (-not (Test-Path -LiteralPath $packageJsonPath)) {
+            throw "Bundled @electron/asar package.json was not found."
+          }
+          $asarPackage = Get-Content -LiteralPath $packageJsonPath -Raw | ConvertFrom-Json
+          $asarBin = $asarPackage.bin
+          if ($asarBin -is [string]) {
+            $asarBinPath = $asarBin
+          } else {
+            $asarBinProperty = $asarBin.PSObject.Properties["asar"]
+            if ($asarBinProperty) { $asarBinPath = [string]$asarBinProperty.Value }
+          }
+          if ([string]::IsNullOrWhiteSpace($asarBinPath)) {
+            throw "Could not resolve @electron/asar CLI entry from package.json."
+          }
+          $asarCli = Join-Path (Split-Path -Parent $packageJsonPath) $asarBinPath
+          if (-not (Test-Path -LiteralPath $asarCli -PathType Leaf)) {
+            throw "Bundled @electron/asar CLI entry does not exist: $asarCli"
+          }
+          & (Join-Path $runtimeRoot "node.exe") $asarCli --help
+          if ($LASTEXITCODE -ne 0) {
+            throw "Bundled @electron/asar CLI smoke test failed."
           }
 
       - name: Compile installer
