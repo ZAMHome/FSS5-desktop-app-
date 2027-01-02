@@ -24,8 +24,6 @@ SetupLogging=yes
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Messages]
-ReadyLabel1=Программа установки готова начать установку Flydigi Space Station — Русификация на ваш компьютер.
-ReadyLabel2=Улучшенная русская локализация. Автор локализации ZAMHome.
 
 [Files]
 Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
@@ -38,6 +36,15 @@ Source: "Version\5.1.0.13\assets\XHapticsPage-BAPphTTC.css"; DestDir: "{tmp}\FSS
 Source: "Version\5.1.0.13\locales\ru\translation.json"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\locales\ru"; Flags: ignoreversion
 
 [Code]
+procedure InitializeWizard();
+begin
+  WizardForm.ReadyLabel.Caption :=
+    'Программа установки готова начать установку Flydigi Space Station — Русификация на ваш компьютер.' +
+    #13#10 + #13#10 +
+    'Улучшенная русская локализация.' + #13#10 +
+    'Автор локализации ZAMHome.';
+end;
+
 function InitializeSetup(): Boolean;
 var
   ExePath: String;
