@@ -26,14 +26,14 @@ function Get-FuseState([string]$Output, [string]$FuseName) {
     if (-not $match.Success) {
         throw "Не удалось определить состояние Fuse '$FuseName'. Вывод @electron/fuses:" + [Environment]::NewLine + $Output
     }
-    switch ($match.Groups[1].Value.ToLowerInvariant()) {
-        { $_ -in @("enabled", "true") } { return "Enabled" }
-        { $_ -in @("disabled", "false") } { return "Disabled" }
-    }
+    $value = $match.Groups[1].Value.ToLowerInvariant()
+    if ($value -in @("enabled", "true")) { return "Enabled" }
+    if ($value -in @("disabled", "false")) { return "Disabled" }
+    throw "Неизвестное состояние Fuse '$FuseName': $value"
 }
 
 function Invoke-FuseCli([string[]]$Arguments) {
-    $output = & npx --yes @electron/fuses @Arguments 2>&1
+    $output = & npx --yes "@electron/fuses" @Arguments 2>&1
     $exitCode = $LASTEXITCODE
     $text = ($output | ForEach-Object { "$_" }) -join [Environment]::NewLine
     if ($exitCode -ne 0) {
