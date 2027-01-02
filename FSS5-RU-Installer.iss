@@ -24,6 +24,7 @@ SetupLogging=yes
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Messages]
+ReadyLabel2=Улучшенная русская локализация. Автор локализации ZAMHome.
 
 [Files]
 Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
@@ -36,15 +37,6 @@ Source: "Version\5.1.0.13\assets\XHapticsPage-BAPphTTC.css"; DestDir: "{tmp}\FSS
 Source: "Version\5.1.0.13\locales\ru\translation.json"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\locales\ru"; Flags: ignoreversion
 
 [Code]
-procedure InitializeWizard();
-begin
-  WizardForm.ReadyLabel.Caption :=
-    'Программа установки готова начать установку Flydigi Space Station — Русификация на ваш компьютер.' +
-    Chr(13) + Chr(10) + Chr(13) + Chr(10) +
-    'Улучшенная русская локализация.' + Chr(13) + Chr(10) +
-    'Автор локализации ZAMHome.';
-end;
-
 function InitializeSetup(): Boolean;
 var
   ExePath: String;
@@ -55,24 +47,24 @@ begin
 
   if not FileExists(ExePath) then
   begin
-    MsgBox('Не найдено приложение Flydigi Space Station:' + Chr(13) + Chr(10) + ExePath + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
+    MsgBox('Не найдено приложение Flydigi Space Station:' + #13#10 + ExePath + #13#10#13#10 +
       'Установка русификации отменена.', mbCriticalError, MB_OK);
     exit;
   end;
 
   if not GetVersionNumbersString(ExePath, ActualVersion) then
   begin
-    MsgBox('Не удалось прочитать версию файла Flydigi Space Station.exe.' + Chr(13) + Chr(10) +
+    MsgBox('Не удалось прочитать версию файла Flydigi Space Station.exe.' + #13#10 +
       'Установка русификации отменена.', mbCriticalError, MB_OK);
     exit;
   end;
 
   if ActualVersion <> '{#AppVersion}' then
   begin
-    MsgBox('Несовместимая версия Flydigi Space Station.exe.' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
-      'Обнаружена версия: ' + ActualVersion + Chr(13) + Chr(10) +
-      'Требуется версия: {#AppVersion}' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
-      'Этот комплект патча предназначен только для Flydigi Space Station {#AppVersion}.' + Chr(13) + Chr(10) +
+    MsgBox('Несовместимая версия Flydigi Space Station.exe.' + #13#10#13#10 +
+      'Обнаружена версия: ' + ActualVersion + #13#10 +
+      'Требуется версия: {#AppVersion}' + #13#10#13#10 +
+      'Этот комплект патча предназначен только для Flydigi Space Station {#AppVersion}.' + #13#10 +
       'Установка отменена.', mbCriticalError, MB_OK);
     exit;
   end;
@@ -94,7 +86,7 @@ begin
     if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_SHOW,
       ewWaitUntilTerminated, ResultCode) then
     begin
-      MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + Chr(13) + Chr(10) +
+      MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + #13#10 +
         'Установите PowerShell 7 и Node.js с npm, затем повторите запуск.',
         mbCriticalError, MB_OK);
       RaiseException('Не удалось запустить установщик патча.');
@@ -102,13 +94,13 @@ begin
 
     if ResultCode <> 0 then
     begin
-      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
+      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + #13#10#13#10 +
         'Подробности доступны в журнале установщика и окне PowerShell.',
         mbCriticalError, MB_OK);
       RaiseException('Установка патча не выполнена.');
     end;
 
-    MsgBox('Русификация Flydigi Space Station {#AppVersion} успешно установлена.' + Chr(13) + Chr(10) +
+    MsgBox('Русификация Flydigi Space Station {#AppVersion} успешно установлена.' + #13#10 +
       'Резервная копия исходных файлов сохранена в каталоге установки.',
       mbInformation, MB_OK);
   end;
