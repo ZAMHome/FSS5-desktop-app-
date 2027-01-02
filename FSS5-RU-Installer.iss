@@ -41,6 +41,7 @@ Source: "Build\Node\*"; DestDir: "{tmp}\FSS5-RU\Runtime\Node"; Flags: ignorevers
 var
   AppCloseForm: TSetupForm;
   AppCloseStatus: TNewStaticText;
+  AppCloseConfirmed: Boolean;
 
 function IsFlydigiRunning(): Boolean;
 var
@@ -83,7 +84,8 @@ begin
     Sleep(500);
     if not IsFlydigiRunning() then
     begin
-      AppCloseForm.ModalResult := mrOk;
+      AppCloseConfirmed := True;
+      AppCloseForm.Close;
       exit;
     end;
   end;
@@ -94,7 +96,8 @@ end;
 
 procedure CancelCloseButtonClick(Sender: TObject);
 begin
-  AppCloseForm.ModalResult := mrCancel;
+  AppCloseConfirmed := False;
+  AppCloseForm.Close;
 end;
 
 function AskToCloseFlydigi(): Boolean;
@@ -107,6 +110,7 @@ begin
   while IsFlydigiRunning() do
   begin
     AppCloseForm := CreateCustomForm;
+    AppCloseConfirmed := False;
     try
       AppCloseForm.Caption := 'Flydigi Space Station запущена';
       AppCloseForm.ClientWidth := ScaleX(430);
@@ -152,7 +156,8 @@ begin
       CancelButton.OnClick := @CancelCloseButtonClick;
       CancelButton.Cancel := True;
 
-      if AppCloseForm.ShowModal() <> mrOk then
+      AppCloseForm.ShowModal();
+      if not AppCloseConfirmed then
       begin
         Result := False;
         exit;
