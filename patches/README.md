@@ -11,6 +11,8 @@
 
 ## Патч исполняемого файла
 
+Скрипт добавлен в репозиторий: [`tools/Disable-FSS5-AsarCheck.ps1`](../tools/Disable-FSS5-AsarCheck.ps1). Описание исходного набора версии: [`5.1.0.13/README.md`](5.1.0.13/README.md).
+
 Перед изменением `app.asar` необходимо обработать установленный `Flydigi Space Station.exe` скриптом:
 
 `tools/Disable-FSS5-AsarCheck.ps1`
