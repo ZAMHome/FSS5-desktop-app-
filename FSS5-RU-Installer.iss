@@ -84,7 +84,7 @@ begin
     ScriptPath := ExpandConstant('{tmp}\FSS5-RU\Install-FSS5-RU.ps1');
     Params := '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '"';
 
-    if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_SHOW,
+    if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_HIDE,
       ewWaitUntilTerminated, ResultCode) then
     begin
       MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + #13#10 +
@@ -96,7 +96,7 @@ begin
     if ResultCode <> 0 then
     begin
       MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + #13#10#13#10 +
-        'Подробности доступны в журнале установщика и окне PowerShell.',
+        'Подробности доступны в журнале установщика.',
         mbCriticalError, MB_OK);
       RaiseException('Установка патча не выполнена.');
     end;
