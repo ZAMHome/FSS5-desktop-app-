@@ -138,4 +138,4 @@ export const keyboardResourceMerge = 'of.addResourceBundle(`ru`,sf,ruKeyboardPat
 
 
 // Safe legal-document localization: replace exact text nodes only.
-export const translateLegalHtml = (e){if(typeof e!==`string`||typeof document===`undefined`)return e;let t=document.createElement(`template`);t.innerHTML=e;let n=document.createTreeWalker(t.content,4),r;for(;r=n.nextNode();){let i=r.nodeValue,a=i.trim(),o=ruLegalText[a]||ruLegalText[a.replace(/\s+/g,` `)];if(o)r.nodeValue=i.replace(a,o)}return t.innerHTML};
+export function translateLegalHtml(e){if(typeof e!==`string`||typeof document===`undefined`)return e;let t=document.createElement(`template`);t.innerHTML=e;let n=document.createTreeWalker(t.content,4),r;for(;r=n.nextNode();){let i=r.nodeValue,a=i.trim(),o=ruLegalText[a]||ruLegalText[a.replace(/\s+/g,` `)];if(o)r.nodeValue=i.replace(a,o)}return t.innerHTML}
