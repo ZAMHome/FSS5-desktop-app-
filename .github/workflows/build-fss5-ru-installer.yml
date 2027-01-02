@@ -6,8 +6,7 @@ on:
     branches: [main]
     paths:
       - "FSS5-RU-Installer.iss"
-      - "Install-FSS5-RU.ps1"
-      - "tools/Disable-FSS5-AsarCheck.ps1"
+      - "Install-FSS5-RU.js"
       - "Version/5.1.0.13/**"
       - ".github/workflows/build-fss5-ru-installer.yml"
 
@@ -25,45 +24,57 @@ jobs:
         shell: pwsh
         run: choco install innosetup --yes --no-progress
 
-      - name: Prepare portable Node.js and ASAR tool
+      - name: Prepare portable Node.js and patching tools
         shell: pwsh
         run: |
           $runtimeRoot = Join-Path $PWD "Build\Node"
           New-Item -ItemType Directory -Path $runtimeRoot -Force | Out-Null
           $nodeCommand = Get-Command node.exe -ErrorAction Stop
           Copy-Item -LiteralPath $nodeCommand.Source -Destination (Join-Path $runtimeRoot "node.exe") -Force
-          npm install --prefix "$runtimeRoot" --no-save --omit=dev @electron/asar
+          npm install --prefix "$runtimeRoot" --no-save --omit=dev @electron/asar @electron/fuses
           if ($LASTEXITCODE -ne 0) {
-            throw "Failed to prepare bundled @electron/asar."
+            throw "Failed to prepare bundled @electron/asar and @electron/fuses."
           }
-          $packageJsonPath = Join-Path $runtimeRoot "node_modules\@electron\asar\package.json"
-          if (-not (Test-Path -LiteralPath $packageJsonPath)) {
-            throw "Bundled @electron/asar package.json was not found."
-          }
-          $asarPackage = Get-Content -LiteralPath $packageJsonPath -Raw | ConvertFrom-Json
-          $asarBin = $asarPackage.bin
-          if ($asarBin -is [string]) {
-            $asarBinPath = $asarBin
-          } else {
-            $asarBinProperty = $asarBin.PSObject.Properties["asar"]
-            if ($asarBinProperty) { $asarBinPath = [string]$asarBinProperty.Value }
-          }
-          if ([string]::IsNullOrWhiteSpace($asarBinPath)) {
-            throw "Could not resolve @electron/asar CLI entry from package.json."
-          }
-          $asarCli = Join-Path (Split-Path -Parent $packageJsonPath) $asarBinPath
-          if (-not (Test-Path -LiteralPath $asarCli -PathType Leaf)) {
-            throw "Bundled @electron/asar CLI entry does not exist: $asarCli"
-          }
-          & (Join-Path $runtimeRoot "node.exe") $asarCli --help
-          if ($LASTEXITCODE -ne 0) {
-            throw "Bundled @electron/asar CLI smoke test failed."
+
+          $nodeExe = Join-Path $runtimeRoot "node.exe"
+          $packages = @(
+            @{ Name = "@electron/asar"; Command = "asar" },
+            @{ Name = "@electron/fuses"; Command = "electron-fuses" }
+          )
+          foreach ($item in $packages) {
+            $packageJsonPath = Join-Path $runtimeRoot ("node_modules\" + $item.Name.Replace("/", "\") + "\package.json")
+            if (-not (Test-Path -LiteralPath $packageJsonPath)) {
+              throw "Bundled package manifest was not found: $packageJsonPath"
+            }
+            $package = Get-Content -LiteralPath $packageJsonPath -Raw | ConvertFrom-Json
+            $bin = $package.bin
+            if ($bin -is [string]) {
+              $binPath = $bin
+            } else {
+              $binProperty = $bin.PSObject.Properties[$item.Command]
+              if (-not $binProperty -and $bin.PSObject.Properties.Count -gt 0) {
+                $binProperty = $bin.PSObject.Properties[0]
+              }
+              if ($binProperty) { $binPath = [string]$binProperty.Value }
+            }
+            if ([string]::IsNullOrWhiteSpace($binPath)) {
+              throw "Could not resolve CLI entry for $($item.Name)."
+            }
+            $cliPath = Join-Path (Split-Path -Parent $packageJsonPath) $binPath
+            if (-not (Test-Path -LiteralPath $cliPath -PathType Leaf)) {
+              throw "Bundled CLI entry does not exist: $cliPath"
+            }
+            & $nodeExe $cliPath --help
+            if ($LASTEXITCODE -ne 0) {
+              throw "Bundled CLI smoke test failed: $($item.Name)"
+            }
+            Remove-Variable binPath, cliPath -ErrorAction SilentlyContinue
           }
 
       - name: Compile installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $iscc = "\${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path -LiteralPath $iscc)) {
             throw "Inno Setup compiler not found: $iscc"
           }
