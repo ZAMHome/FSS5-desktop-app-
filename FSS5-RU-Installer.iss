@@ -90,14 +90,14 @@ begin
 
     if ResultCode <> 0 then
     begin
-      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' +
-        #13#10#13#10 + 'Подробности доступны в журнале установщика и окне PowerShell.',
+      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + #13#10#13#10 +
+        'Подробности доступны в журнале установщика и окне PowerShell.',
         mbCriticalError, MB_OK);
       RaiseException('Установка патча не выполнена.');
     end;
 
-    MsgBox('Русификация Flydigi Space Station {#AppVersion} успешно установлена.' +
-      #13#10 + 'Резервная копия исходных файлов сохранена в каталоге установки.',
+    MsgBox('Русификация Flydigi Space Station {#AppVersion} успешно установлена.' + #13#10 +
+      'Резервная копия исходных файлов сохранена в каталоге установки.',
       mbInformation, MB_OK);
   end;
 end;
