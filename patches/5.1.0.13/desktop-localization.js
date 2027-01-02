@@ -135,3 +135,7 @@ export const ruPrivacy = {privacy_close:`Закрыть`,privacy_first_launch_ti
 
 export const controllerResourceMerge = 'Object.assign(yo.resources.ru,vo(ruControllerPatch),{"demo.xhapticsPreview":"Предпросмотр: параметры сохраняются только в памяти. XHaptics Engine недоступен, вибрация не применяется."});';
 export const keyboardResourceMerge = 'of.addResourceBundle(`ru`,sf,ruKeyboardPatch,!0,!0);';
+
+
+// Safe legal-document localization: replace exact text nodes only.
+export const translateLegalHtml = (e){if(typeof e!==`string`||typeof document===`undefined`)return e;let t=document.createElement(`template`);t.innerHTML=e;let n=document.createTreeWalker(t.content,4),r;for(;r=n.nextNode();){let i=r.nodeValue,a=i.trim(),o=ruLegalText[a]||ruLegalText[a.replace(/\s+/g,` `)];if(o)r.nodeValue=i.replace(a,o)}return t.innerHTML};
