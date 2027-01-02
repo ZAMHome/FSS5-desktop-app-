@@ -104,7 +104,8 @@ try {
         if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { Fail "Внутри app.asar не найден ресурс: $($asset.Relative)" }
         $actualBlob = Get-GitBlobSha -Path $target
         if ($actualBlob -notin $expectedGitBlobs[$asset.Name]) {
-            Fail "Git SHA ресурса $($asset.Name) не соответствует официальной или уже пропатченной версии 5.1.0.13. Архив не изменён."
+            $allowed = $expectedGitBlobs[$asset.Name] -join ", "
+            Fail ("Git SHA ресурса {0} не соответствует официальной или уже пропатченной версии 5.1.0.13. Фактический SHA: {1}. Ожидались: {2}. Архив не изменён." -f $asset.Name, $actualBlob, $allowed)
         }
     }
 
