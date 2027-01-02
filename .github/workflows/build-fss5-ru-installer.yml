@@ -37,6 +37,10 @@ jobs:
           }
 
           $nodeExe = Join-Path $runtimeRoot "node.exe"
+          & $nodeExe --check "$PWD\Install-FSS5-RU.js"
+          if ($LASTEXITCODE -ne 0) {
+            throw "JavaScript patcher syntax check failed."
+          }
           $packages = @(
             @{ Name = "@electron/asar"; Command = "asar" },
             @{ Name = "@electron/fuses"; Command = "electron-fuses" }
