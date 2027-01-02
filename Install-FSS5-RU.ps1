@@ -98,15 +98,10 @@ try {
     Write-Host "Этап 1/5. Проверка и распаковка app.asar..." -ForegroundColor Cyan
     Invoke-Asar -Arguments @("extract", $AsarPath, $extractDir)
 
-    Write-Host "Этап 2/5. Проверка ресурсов версии 5.1.0.13..." -ForegroundColor Cyan
+    Write-Host "Этап 2/5. Проверка наличия ресурсов для замены..." -ForegroundColor Cyan
     foreach ($asset in $assetFiles) {
         $target = Join-Path $extractDir $asset.Relative
         if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { Fail "Внутри app.asar не найден ресурс: $($asset.Relative)" }
-        $actualBlob = Get-GitBlobSha -Path $target
-        if ($actualBlob -notin $expectedGitBlobs[$asset.Name]) {
-            $allowed = $expectedGitBlobs[$asset.Name] -join ", "
-            Fail ("Git SHA ресурса {0} не соответствует официальной или уже пропатченной версии 5.1.0.13. Фактический SHA: {1}. Ожидались: {2}. Архив не изменён." -f $asset.Name, $actualBlob, $allowed)
-        }
     }
 
     Write-Host "Этап 3/5. Внесение русификации в распакованные ресурсы..." -ForegroundColor Cyan
