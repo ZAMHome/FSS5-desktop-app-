@@ -108,28 +108,49 @@ try {
         $form.Controls.Add($cancelButton)
 
         $closeButton.Add_Click({
+            $closeButton.Enabled = $false
+            $cancelButton.Enabled = $false
+            $closeButton.Text = "Закрываем приложение..."
+            $form.Refresh()
+
             try {
+                # Завершаем все процессы приложения. Процесс может исчезнуть
+                # между Get-Process и Stop-Process, поэтому такая гонка не считается ошибкой.
                 $currentProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
                 foreach ($process in $currentProcesses) {
-                    Stop-Process -Id $process.Id -Force -ErrorAction Stop
+                    Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
                 }
-                if ($currentProcesses.Count -gt 0) {
-                    Wait-Process -Id $currentProcesses.Id -Timeout 10 -ErrorAction SilentlyContinue
-                }
+
+                # Stop-Process отправляет команду завершения, но Windows может
+                # удалять процесс из списка не мгновенно. Ждём фактического выхода.
+                $timeout = [Diagnostics.Stopwatch]::StartNew()
                 $remainingProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
+                while ($remainingProcesses.Count -gt 0 -and $timeout.Elapsed.TotalSeconds -lt 20) {
+                    Start-Sleep -Milliseconds 300
+                    $remainingProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
+                }
+                $timeout.Stop()
+
                 if ($remainingProcesses.Count -gt 0) {
+                    $closeButton.Enabled = $true
+                    $cancelButton.Enabled = $true
+                    $closeButton.Text = "Повторить закрытие приложения"
                     [System.Windows.Forms.MessageBox]::Show(
-                        "Не удалось полностью закрыть Flydigi Space Station. Закройте приложение вручную и повторите установку.",
-                        "Не удалось закрыть приложение",
+                        "Windows не завершила процесс за 20 секунд. Можно повторить попытку или отменить установку.",
+                        "Приложение ещё работает",
                         [System.Windows.Forms.MessageBoxButtons]::OK,
-                        [System.Windows.Forms.MessageBoxIcon]::Error
+                        [System.Windows.Forms.MessageBoxIcon]::Warning
                     ) | Out-Null
                     return
                 }
+
                 $form.DialogResult = [System.Windows.Forms.DialogResult]::OK
                 $form.Close()
             }
             catch {
+                $closeButton.Enabled = $true
+                $cancelButton.Enabled = $true
+                $closeButton.Text = "Повторить закрытие приложения"
                 [System.Windows.Forms.MessageBox]::Show(
                     ("Не удалось закрыть Flydigi Space Station: " + $_.Exception.Message),
                     "Ошибка",
