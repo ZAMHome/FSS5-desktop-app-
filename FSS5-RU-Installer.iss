@@ -89,7 +89,7 @@ begin
       ewWaitUntilTerminated, ResultCode) then
     begin
       MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + #13#10 +
-        'Установите PowerShell 7 и Node.js с npm, затем повторите запуск.',
+        'Убедитесь, что установлен PowerShell 7 или новее, затем повторите запуск.',
         mbCriticalError, MB_OK);
       RaiseException('Не удалось запустить установщик патча.');
     end;
