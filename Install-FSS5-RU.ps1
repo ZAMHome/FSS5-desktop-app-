@@ -59,6 +59,7 @@ $backupRoot = $null
 $asarBackup = $null
 $stagedAsar = $null
 $archiveReplaced = $false
+$fuseStarted = $false
 
 try {
     if ($PSVersionTable.PSVersion.Major -lt 7) { Fail "Требуется PowerShell 7 или новее." }
@@ -133,6 +134,7 @@ try {
     if ($translationHash -ne (Get-FileHash -LiteralPath $verifiedTranslation -Algorithm SHA256).Hash) { Fail "Проверка translation.json не пройдена." }
 
     Write-Host "Этап 5/5. Патч EXE и замена app.asar..." -ForegroundColor Cyan
+    $fuseStarted = $true
     & $pwsh.Source -NoProfile -ExecutionPolicy Bypass -File $FuseScript -ExePath $ExePath
     if ($LASTEXITCODE -ne 0) { Fail "Патч EXE завершился с кодом $LASTEXITCODE. Исходный app.asar сохранён." }
 
@@ -148,6 +150,9 @@ try {
     Write-Host "Перезапустите Flydigi Space Station."
 }
 catch {
+    if ($fuseStarted -and $exeBackup -and (Test-Path -LiteralPath $exeBackup)) {
+        try { Copy-Item -LiteralPath $exeBackup -Destination $ExePath -Force } catch { Write-Host ("Не удалось автоматически восстановить EXE: " + $_.Exception.Message) -ForegroundColor Red }
+    }
     if ($archiveReplaced -and $asarBackup -and (Test-Path -LiteralPath $asarBackup)) {
         try { Copy-Item -LiteralPath $asarBackup -Destination $AsarPath -Force } catch { Write-Host ("Не удалось автоматически восстановить app.asar: " + $_.Exception.Message) -ForegroundColor Red }
     }
