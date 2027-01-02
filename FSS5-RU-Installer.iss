@@ -46,7 +46,7 @@ function IsFlydigiRunning(): Boolean;
 var
   ResultCode: Integer;
   OutputFile: String;
-  OutputText: String;
+  OutputText: AnsiString;
 begin
   Result := False;
   OutputFile := ExpandConstant('{tmp}\fss5-process-check.txt');
