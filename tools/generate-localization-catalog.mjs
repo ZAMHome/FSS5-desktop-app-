@@ -52,7 +52,7 @@ lines.push("## 3. `XHapticsPage-CTJ4efRf.js`", "", `Словарь X-Haptics: **
 const cssPath = `patches/${version}/xhaptics-overrides.css`;
 const css = read(cssPath).replace(/\/\*[\s\S]*?\*\//g, "");
 const cssRules = [];
-const ruleRe = /([^{}]+)\\{([^{}]*)\\}/g;
+const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
 for (const match of css.matchAll(ruleRe)) {
   const selector = match[1].trim().replace(/\s+/g," ");
   const declarations = match[2].trim().split(";").map(x=>x.trim()).filter(Boolean).join("; ");
