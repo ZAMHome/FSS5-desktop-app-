@@ -138,3 +138,10 @@
 .xhv-profile-picker-name{min-height:1.5em;line-height:1.45}
 .xhv-profile-picker-name strong{line-height:1.45}
 .xhv-profile-picker-item small{display:block;margin-top:2px;line-height:1.6;overflow-wrap:anywhere;white-space:normal}
+
+/* X-Haptics header and game profile cards */
+.xhv-brand-row strong{font-size:12.75px}
+.xhv-profile-picker-name{flex-wrap:wrap;align-items:flex-start}
+.xhv-profile-picker-name strong{flex:1 1 150px;min-width:0;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;overflow:visible;line-height:1.4}
+.xhv-profile-picker-name>em,.xhv-profile-picker-name>svg,.xhv-profile-picker-tag,.xhv-profile-picker-using{flex:0 0 auto}
+.xhv-profile-picker-using{margin-left:auto}
