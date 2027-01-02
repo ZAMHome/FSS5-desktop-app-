@@ -1,0 +1,48 @@
+name: Update localization catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Version/5.1.0.13/assets/**"
+      - "Version/5.1.0.13/locales/ru/translation.json"
+      - "patches/5.1.0.13/**"
+      - "tools/generate-localization-catalog.mjs"
+      - ".github/workflows/update-localization-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: localization-catalog
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate catalog
+        run: node tools/generate-localization-catalog.mjs
+
+      - name: Commit catalog if changed
+        run: |
+          if git diff --quiet -- Version/5.1.0.13/LOCALIZATION-CATALOG.md; then
+            echo "Localization catalog is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Version/5.1.0.13/LOCALIZATION-CATALOG.md
+          git commit -m "docs: update localization catalog for 5.1.0.13"
+          git push
