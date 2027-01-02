@@ -62,5 +62,22 @@
     "css": [
       "Append xhaptics-overrides.css to the matching XHapticsPage stylesheet."
     ]
+  },
+  "executable_patch": {
+    "file": "tools/Disable-FSS5-AsarCheck.ps1",
+    "target": "Flydigi Space Station.exe",
+    "required": true,
+    "purpose": "Disable EnableEmbeddedAsarIntegrityValidation so modified app.asar can be loaded.",
+    "method": "Electron Fuses via npx @electron/fuses",
+    "checks": [
+      "Require PowerShell 7 or newer and Administrator privileges.",
+      "Require Flydigi Space Station to be fully closed.",
+      "Create <exe>.original only if it does not already exist.",
+      "Read Electron Fuse state before changing it.",
+      "Set EnableEmbeddedAsarIntegrityValidation=off only when currently enabled.",
+      "Verify EnableEmbeddedAsarIntegrityValidation is Disabled.",
+      "Verify OnlyLoadAppFromAsar remains Enabled."
+    ],
+    "note": "Run against the newly installed official EXE for each application update. This operation is separate from app.asar resource patching."
   }
 }
