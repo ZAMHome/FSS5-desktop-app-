@@ -24,7 +24,7 @@ SetupLogging=yes
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Messages]
-WelcomeLabel2=Улучшенная русская локализация.\nАвтор локализации ZAMHome.
+ReadyLabel1=Программа установки готова начать установку Flydigi Space Station — Русификация на ваш компьютер.\n\nУлучшенная русская локализация.\nАвтор локализации ZAMHome.
 
 [Files]
 Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
