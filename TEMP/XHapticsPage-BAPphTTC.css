@@ -249,3 +249,29 @@
 .xhv-adapted-types .xhv-tag--more.xhv-compat-tip[data-tip]:hover:after{
   transform:translate(-50%, 0);
 }
+
+
+/* Main X-Haptics profile library: expand the downloaded-profile column. */
+.xhv-standby:not(.xhv-racing-modes){
+  max-height:min(850px, calc(100dvh - 150px));
+}
+.xhv-standby:not(.xhv-racing-modes)>.xhv-profile-picker-list{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+}
+.xhv-standby:not(.xhv-racing-modes) .xhv-standby-listfoot{
+  flex:0 0 auto;
+}
+@media (width<=900px){
+  .xhv-standby:not(.xhv-racing-modes){max-height:none}
+}
+@media (height<=560px){
+  .xhv-standby:not(.xhv-racing-modes){max-height:420px}
+}
