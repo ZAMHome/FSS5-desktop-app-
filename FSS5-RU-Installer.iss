@@ -38,12 +38,144 @@ Source: "Version\5.1.0.13\locales\ru\translation.json"; DestDir: "{tmp}\FSS5-RU\
 Source: "Build\Node\*"; DestDir: "{tmp}\FSS5-RU\Runtime\Node"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Code]
+var
+  AppCloseForm: TSetupForm;
+  AppCloseStatus: TNewStaticText;
+
+function IsFlydigiRunning(): Boolean;
+var
+  ResultCode: Integer;
+  OutputFile: String;
+  OutputText: String;
+begin
+  Result := False;
+  OutputFile := ExpandConstant('{tmp}\fss5-process-check.txt');
+  DeleteFile(OutputFile);
+  if Exec(ExpandConstant('{cmd}'),
+    '/C tasklist /FI "IMAGENAME eq Flydigi Space Station.exe" /NH > "' + OutputFile + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+  begin
+    if LoadStringFromFile(OutputFile, OutputText) then
+      Result := Pos('Flydigi Space Station.exe', OutputText) > 0;
+  end;
+  DeleteFile(OutputFile);
+end;
+
+procedure CloseAppButtonClick(Sender: TObject);
+var
+  ResultCode: Integer;
+  I: Integer;
+begin
+  AppCloseStatus.Caption := 'Отправлена команда закрытия. Ожидание завершения приложения...';
+  AppCloseForm.Update;
+
+  if not Exec(ExpandConstant('{sys}\taskkill.exe'),
+    '/IM "Flydigi Space Station.exe" /T', '', SW_HIDE,
+    ewWaitUntilTerminated, ResultCode) then
+  begin
+    AppCloseStatus.Caption := 'Не удалось отправить команду закрытия. Закройте приложение вручную.';
+    AppCloseForm.Update;
+    exit;
+  end;
+
+  for I := 1 to 30 do
+  begin
+    Sleep(500);
+    if not IsFlydigiRunning() then
+    begin
+      AppCloseForm.ModalResult := mrOk;
+      exit;
+    end;
+  end;
+
+  AppCloseStatus.Caption := 'Приложение ещё работает. Закройте его вручную или повторите попытку.';
+  AppCloseForm.Update;
+end;
+
+procedure CancelCloseButtonClick(Sender: TObject);
+begin
+  AppCloseForm.ModalResult := mrCancel;
+end;
+
+function AskToCloseFlydigi(): Boolean;
+var
+  Info: TNewStaticText;
+  CloseButton: TNewButton;
+  CancelButton: TNewButton;
+begin
+  Result := True;
+  while IsFlydigiRunning() do
+  begin
+    AppCloseForm := CreateCustomForm;
+    try
+      AppCloseForm.Caption := 'Flydigi Space Station запущена';
+      AppCloseForm.ClientWidth := ScaleX(430);
+      AppCloseForm.ClientHeight := ScaleY(170);
+      AppCloseForm.Position := poScreenCenter;
+
+      Info := TNewStaticText.Create(AppCloseForm);
+      Info.Parent := AppCloseForm;
+      Info.Left := ScaleX(16);
+      Info.Top := ScaleY(16);
+      Info.Width := ScaleX(398);
+      Info.Height := ScaleY(54);
+      Info.WordWrap := True;
+      Info.Caption := 'Перед установкой русификации необходимо закрыть Flydigi Space Station.' + #13#10 +
+        'Нажмите кнопку ниже, чтобы закрыть приложение и продолжить установку.';
+
+      AppCloseStatus := TNewStaticText.Create(AppCloseForm);
+      AppCloseStatus.Parent := AppCloseForm;
+      AppCloseStatus.Left := ScaleX(16);
+      AppCloseStatus.Top := ScaleY(78);
+      AppCloseStatus.Width := ScaleX(398);
+      AppCloseStatus.Height := ScaleY(32);
+      AppCloseStatus.WordWrap := True;
+      AppCloseStatus.Caption := '';
+
+      CloseButton := TNewButton.Create(AppCloseForm);
+      CloseButton.Parent := AppCloseForm;
+      CloseButton.Left := ScaleX(16);
+      CloseButton.Top := ScaleY(122);
+      CloseButton.Width := ScaleX(245);
+      CloseButton.Height := ScaleY(30);
+      CloseButton.Caption := 'Закрыть Flydigi Space Station';
+      CloseButton.OnClick := @CloseAppButtonClick;
+      CloseButton.Default := True;
+
+      CancelButton := TNewButton.Create(AppCloseForm);
+      CancelButton.Parent := AppCloseForm;
+      CancelButton.Left := ScaleX(276);
+      CancelButton.Top := ScaleY(122);
+      CancelButton.Width := ScaleX(138);
+      CancelButton.Height := ScaleY(30);
+      CancelButton.Caption := 'Отмена';
+      CancelButton.OnClick := @CancelCloseButtonClick;
+      CancelButton.Cancel := True;
+
+      if AppCloseForm.ShowModal() <> mrOk then
+      begin
+        Result := False;
+        exit;
+      end;
+    finally
+      AppCloseForm.Free;
+    end;
+  end;
+end;
+
 function InitializeSetup(): Boolean;
 var
   ExePath: String;
   ActualVersion: String;
 begin
   Result := False;
+
+  if not AskToCloseFlydigi() then
+  begin
+    MsgBox('Установка русификации отменена.', mbInformation, MB_OK);
+    exit;
+  end;
+
   ExePath := ExpandConstant('{autopf}\Flydigi Space Station\Flydigi Space Station.exe');
 
   if not FileExists(ExePath) then
