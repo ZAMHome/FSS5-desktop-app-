@@ -16,6 +16,17 @@ param(
 $ErrorActionPreference = "Stop"
 function Fail([string]$Message) { throw $Message }
 
+function Get-GitBlobSha([string]$Path) {
+    $data = [IO.File]::ReadAllBytes($Path)
+    $header = [Text.Encoding]::UTF8.GetBytes(("blob {0}" -f $data.Length) + [char]0)
+    $payload = New-Object byte[] ($header.Length + $data.Length)
+    [Buffer]::BlockCopy($header, 0, $payload, 0, $header.Length)
+    [Buffer]::BlockCopy($data, 0, $payload, $header.Length, $data.Length)
+    $sha = [Security.Cryptography.SHA1]::Create()
+    try { return [Convert]::ToHexString($sha.ComputeHash($payload)).ToLowerInvariant() }
+    finally { $sha.Dispose() }
+}
+
 $ExePath = Join-Path $InstallRoot "Flydigi Space Station.exe"
 $AppDir = Join-Path $InstallRoot "resources\app.asar"
 $AssetDir = Join-Path $AppDir ".vite\renderer\main_window\assets"
@@ -42,8 +53,18 @@ try {
     foreach ($file in $files) {
         if (-not (Test-Path -LiteralPath $file.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($file.Source)" }
     }
+    $expectedGitBlobs = @{
+        "index-CLoJfle1.js" = @("da71c13967da50070e4e8b103d152c955dce2dc3", "83bdc83721df01a12a30b7dc0f956c4c439f996c")
+        "XHapticsPage-CTJ4efRf.js" = @("14f81f103da9cab6c8e02c0df9b1f0ba58047e83", "19ce7cdc02bda85a1064430b3c0f55a449fde461")
+        "XHapticsPage-BAPphTTC.css" = @("bc33122ec272b9c11ae0b241a5eadc368074f41b", "b0735b0d84ca2a3e9171a9a074b3d43d2212185d")
+    }
     foreach ($file in $files[0..2]) {
         if (-not (Test-Path -LiteralPath $file.Destination -PathType Leaf)) { Fail "Не найден целевой JS/CSS ресурс. Возможно, установлена другая версия или изменились имена файлов: $($file.Destination)" }
+        $targetName = Split-Path -Leaf $file.Destination
+        $actualBlob = Get-GitBlobSha -Path $file.Destination
+        if ($actualBlob -notin $expectedGitBlobs[$targetName]) {
+            Fail "Контрольный Git SHA не совпадает для $targetName. Это не исходный или уже пропатченный ресурс версии 5.1.0.13; файл не будет перезаписан."
+        }
     }
     if (-not (Test-Path -LiteralPath $RuDir -PathType Container)) {
         New-Item -ItemType Directory -Path $RuDir -Force | Out-Null
