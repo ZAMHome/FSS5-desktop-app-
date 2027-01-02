@@ -71,6 +71,92 @@ try {
     }
     Write-Host "Версия Flydigi Space Station.exe подтверждена: $actualVersion" -ForegroundColor Green
 
+    # Если приложение запущено, предлагаем закрыть его принудительно через отдельное окно.
+    $runningProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
+    if ($runningProcesses.Count -gt 0) {
+        Add-Type -AssemblyName System.Windows.Forms
+        Add-Type -AssemblyName System.Drawing
+
+        $form = [System.Windows.Forms.Form]::new()
+        $form.Text = "Flydigi Space Station запущено"
+        $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
+        $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
+        $form.MaximizeBox = $false
+        $form.MinimizeBox = $false
+        $form.TopMost = $true
+        $form.ClientSize = [System.Drawing.Size]::new(500, 155)
+
+        $label = [System.Windows.Forms.Label]::new()
+        $label.Text = "Перед установкой патча необходимо закрыть Flydigi Space Station."
+        $label.Location = [System.Drawing.Point]::new(18, 18)
+        $label.Size = [System.Drawing.Size]::new(464, 38)
+        $label.Font = [System.Drawing.Font]::new("Segoe UI", 9)
+        $form.Controls.Add($label)
+
+        $closeButton = [System.Windows.Forms.Button]::new()
+        $closeButton.Text = "Закрыть приложение Flydigi Space Station"
+        $closeButton.Location = [System.Drawing.Point]::new(18, 78)
+        $closeButton.Size = [System.Drawing.Size]::new(330, 38)
+        $closeButton.Font = [System.Drawing.Font]::new("Segoe UI", 9)
+        $form.Controls.Add($closeButton)
+
+        $cancelButton = [System.Windows.Forms.Button]::new()
+        $cancelButton.Text = "Отмена"
+        $cancelButton.Location = [System.Drawing.Point]::new(360, 78)
+        $cancelButton.Size = [System.Drawing.Size]::new(122, 38)
+        $cancelButton.Font = [System.Drawing.Font]::new("Segoe UI", 9)
+        $form.Controls.Add($cancelButton)
+
+        $closeButton.Add_Click({
+            try {
+                $currentProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
+                foreach ($process in $currentProcesses) {
+                    Stop-Process -Id $process.Id -Force -ErrorAction Stop
+                }
+                if ($currentProcesses.Count -gt 0) {
+                    Wait-Process -Id $currentProcesses.Id -Timeout 10 -ErrorAction SilentlyContinue
+                }
+                $remainingProcesses = @(Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue)
+                if ($remainingProcesses.Count -gt 0) {
+                    [System.Windows.Forms.MessageBox]::Show(
+                        "Не удалось полностью закрыть Flydigi Space Station. Закройте приложение вручную и повторите установку.",
+                        "Не удалось закрыть приложение",
+                        [System.Windows.Forms.MessageBoxButtons]::OK,
+                        [System.Windows.Forms.MessageBoxIcon]::Error
+                    ) | Out-Null
+                    return
+                }
+                $form.DialogResult = [System.Windows.Forms.DialogResult]::OK
+                $form.Close()
+            }
+            catch {
+                [System.Windows.Forms.MessageBox]::Show(
+                    ("Не удалось закрыть Flydigi Space Station: " + $_.Exception.Message),
+                    "Ошибка",
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Error
+                ) | Out-Null
+            }
+        })
+
+        $cancelButton.Add_Click({
+            $form.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
+            $form.Close()
+        })
+        $form.AcceptButton = $closeButton
+        $form.CancelButton = $cancelButton
+
+        $dialogResult = $form.ShowDialog()
+        $form.Dispose()
+        if ($dialogResult -ne [System.Windows.Forms.DialogResult]::OK) {
+            Fail "Установка отменена пользователем. Flydigi Space Station не был закрыт."
+        }
+        if (Get-Process -Name "Flydigi Space Station" -ErrorAction SilentlyContinue) {
+            Fail "Flydigi Space Station всё ещё запущено. Установка отменена."
+        }
+        Write-Host "Flydigi Space Station закрыто." -ForegroundColor Green
+    }
+
     if ($PSVersionTable.PSVersion.Major -lt 7) { Fail "Требуется PowerShell 7 или новее." }
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
@@ -86,9 +172,6 @@ try {
     if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Fail "Не найден npx. Установите Node.js с npm и добавьте его в PATH." }
     $pwsh = Get-Command pwsh.exe -ErrorAction SilentlyContinue
     if (-not $pwsh) { Fail "Не найден PowerShell 7 (pwsh.exe)." }
-
-    $processName = [IO.Path]::GetFileNameWithoutExtension($ExePath)
-    if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { Fail "Полностью закройте Flydigi Space Station перед установкой патча." }
 
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $backupRoot = Join-Path $InstallRoot "FSS5-RU-backup-$stamp"
