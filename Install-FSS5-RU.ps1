@@ -45,6 +45,7 @@ $FuseScript = Join-Path $ResourceRoot "tools\Disable-FSS5-AsarCheck.ps1"
 
 $assetFiles = @(
     @{ Name = "index-CLoJfle1.js"; Relative = ".vite\renderer\main_window\assets\index-CLoJfle1.js"; Source = (Join-Path $SourceAssets "index-CLoJfle1.js") },
+    @{ Name = "i18n-DZBUGHTE.js"; Relative = ".vite\renderer\main_window\assets\i18n-DZBUGHTE.js"; Source = (Join-Path $SourceAssets "i18n-DZBUGHTE.js") },
     @{ Name = "XHapticsPage-CTJ4efRf.js"; Relative = ".vite\renderer\main_window\assets\XHapticsPage-CTJ4efRf.js"; Source = (Join-Path $SourceAssets "XHapticsPage-CTJ4efRf.js") },
     @{ Name = "XHapticsPage-BAPphTTC.css"; Relative = ".vite\renderer\main_window\assets\XHapticsPage-BAPphTTC.css"; Source = (Join-Path $SourceAssets "XHapticsPage-BAPphTTC.css") }
 )
