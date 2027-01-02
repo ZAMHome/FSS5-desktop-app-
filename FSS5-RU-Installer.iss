@@ -67,36 +67,12 @@ var
   ResultCode: Integer;
   I: Integer;
 begin
-  AppCloseStatus.Caption := 'Отправлена команда закрытия. Ожидание завершения приложения...';
+  AppCloseStatus.Caption := 'Выполняется принудительное завершение Flydigi Space Station...';
   AppCloseForm.Update;
 
-  if not Exec(ExpandConstant('{sys}\taskkill.exe'),
-    '/IM "Flydigi Space Station.exe" /T', '', SW_HIDE,
-    ewWaitUntilTerminated, ResultCode) then
-  begin
-    AppCloseStatus.Caption := 'Не удалось отправить команду закрытия. Закройте приложение вручную.';
-    AppCloseForm.Update;
-    exit;
-  end;
-
-  for I := 1 to 30 do
-  begin
-    Sleep(500);
-    if not IsFlydigiRunning() then
-    begin
-      AppCloseConfirmed := True;
-      AppCloseForm.Close;
-      exit;
-    end;
-  end;
-
-  { Some Electron builds keep running in the system tray after a normal close request.
-    If that happens, force-stop the exact application process so patching can continue. }
-  AppCloseStatus.Caption := 'Приложение не завершилось штатно. Выполняется принудительное закрытие...';
-  AppCloseForm.Update;
-
-  if not Exec(ExpandConstant('{sys}\taskkill.exe'),
-    '/F /IM "Flydigi Space Station.exe" /T', '', SW_HIDE,
+  { Force-stop the application immediately; /T also terminates child processes. }
+  if not Exec(ExpandConstant('{sys}\\taskkill.exe'),
+    '/F /T /IM "Flydigi Space Station.exe"', '', SW_HIDE,
     ewWaitUntilTerminated, ResultCode) then
   begin
     AppCloseStatus.Caption := 'Не удалось завершить приложение. Закройте Flydigi Space Station вручную.';
@@ -106,13 +82,13 @@ begin
 
   for I := 1 to 20 do
   begin
-    Sleep(500);
     if not IsFlydigiRunning() then
     begin
       AppCloseConfirmed := True;
       AppCloseForm.Close;
       exit;
     end;
+    Sleep(250);
   end;
 
   AppCloseStatus.Caption := 'Flydigi Space Station всё ещё работает. Закройте приложение вручную.';
@@ -149,7 +125,7 @@ begin
       Info.WordWrap := True;
       Info.Caption := 'Перед установкой русификации необходимо закрыть Flydigi Space Station.' + #13#10 +
         'Нажмите кнопку ниже, чтобы закрыть приложение и продолжить установку.' + #13#10 +
-        'Если обычное закрытие не сработает за 15 секунд, процесс будет завершён принудительно.';
+        'Процесс приложения будет завершён принудительно.';
 
       AppCloseStatus := TNewStaticText.Create(AppCloseForm);
       AppCloseStatus.Parent := AppCloseForm;
