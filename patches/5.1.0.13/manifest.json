@@ -95,5 +95,17 @@
     "unchanged_assets": [
       "assets/i18n-DZBUGHTE.js"
     ]
+  },
+  "install": {
+    "exe": "C:\\Program Files\\Flydigi Space Station\\Flydigi Space Station.exe",
+    "asar": "C:\\Program Files\\Flydigi Space Station\\resources\\app.asar",
+    "method": "extract-to-temp, patch, repack, verify, replace",
+    "backup": "FSS5-RU-backup-<timestamp> contains original EXE and app.asar",
+    "assets": [
+      ".vite/renderer/main_window/assets/index-CLoJfle1.js",
+      ".vite/renderer/main_window/assets/XHapticsPage-CTJ4efRf.js",
+      ".vite/renderer/main_window/assets/XHapticsPage-BAPphTTC.css"
+    ],
+    "translation": ".vite/renderer/main_window/locales/ru/translation.json"
   }
 }
