@@ -36,6 +36,7 @@ Source: "Version\5.1.0.13\assets\i18n-DZBUGHTE.js"; DestDir: "{tmp}\FSS5-RU\Vers
 Source: "Version\5.1.0.13\assets\XHapticsPage-CTJ4efRf.js"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\assets"; Flags: ignoreversion
 Source: "Version\5.1.0.13\assets\XHapticsPage-BAPphTTC.css"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\assets"; Flags: ignoreversion
 Source: "Version\5.1.0.13\locales\ru\translation.json"; DestDir: "{tmp}\FSS5-RU\Version\5.1.0.13\locales\ru"; Flags: ignoreversion
+Source: "Build\Node\*"; DestDir: "{tmp}\FSS5-RU\Runtime\Node"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Code]
 function InitializeSetup(): Boolean;
