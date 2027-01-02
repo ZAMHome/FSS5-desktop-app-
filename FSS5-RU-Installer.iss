@@ -55,7 +55,7 @@ begin
 
   if not FileExists(ExePath) then
   begin
-    MsgBox('Не найдено приложение Flydigi Space Station:' + Chr(13) + Chr(10) + ExePath + Chr(13) + Chr(10)Chr(13) + Chr(10) +
+    MsgBox('Не найдено приложение Flydigi Space Station:' + Chr(13) + Chr(10) + ExePath + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
       'Установка русификации отменена.', mbCriticalError, MB_OK);
     exit;
   end;
@@ -69,9 +69,9 @@ begin
 
   if ActualVersion <> '{#AppVersion}' then
   begin
-    MsgBox('Несовместимая версия Flydigi Space Station.exe.' + Chr(13) + Chr(10)Chr(13) + Chr(10) +
+    MsgBox('Несовместимая версия Flydigi Space Station.exe.' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
       'Обнаружена версия: ' + ActualVersion + Chr(13) + Chr(10) +
-      'Требуется версия: {#AppVersion}' + Chr(13) + Chr(10)Chr(13) + Chr(10) +
+      'Требуется версия: {#AppVersion}' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
       'Этот комплект патча предназначен только для Flydigi Space Station {#AppVersion}.' + Chr(13) + Chr(10) +
       'Установка отменена.', mbCriticalError, MB_OK);
     exit;
@@ -102,7 +102,7 @@ begin
 
     if ResultCode <> 0 then
     begin
-      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + Chr(13) + Chr(10)Chr(13) + Chr(10) +
+      MsgBox('Установка патча завершилась с ошибкой (код ' + IntToStr(ResultCode) + ').' + Chr(13) + Chr(10) + Chr(13) + Chr(10) +
         'Подробности доступны в журнале установщика и окне PowerShell.',
         mbCriticalError, MB_OK);
       RaiseException('Установка патча не выполнена.');
