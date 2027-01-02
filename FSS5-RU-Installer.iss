@@ -24,7 +24,7 @@ SetupLogging=yes
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Messages]
-ReadyLabel2=Улучшенная русская локализация. Автор локализации ZAMHome.
+ReadyLabel2=Автор ZAMHome
 
 [Files]
 Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
