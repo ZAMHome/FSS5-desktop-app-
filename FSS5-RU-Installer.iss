@@ -1,6 +1,6 @@
 #define AppName "Flydigi Space Station — Русификация"
 #define AppVersion "5.1.0.13"
-#define Publisher "ZAMHome"
+#define Publisher "RUS by ZAMHome"
 
 [Setup]
 AppId={{A7E9A77D-9F3C-4D0D-AF15-51F551013013}
@@ -22,6 +22,9 @@ SetupLogging=yes
 
 [Languages]
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[Messages]
+WelcomeLabel2=Улучшенная русская локализация.\nАвтор локализации ZAMHome.
 
 [Files]
 Source: "Install-FSS5-RU.ps1"; DestDir: "{tmp}\FSS5-RU"; Flags: ignoreversion
