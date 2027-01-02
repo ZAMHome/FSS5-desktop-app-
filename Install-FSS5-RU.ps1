@@ -1,11 +1,11 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-  Installs the complete Russian localization patch for Flydigi Space Station 5.1.0.13.
+  Applies the complete Russian localization patch to resources\app.asar for FSS5 5.1.0.13.
 .DESCRIPTION
-  Validates the version-specific resources, patches the executable's Electron Fuse,
-  then backs up and replaces renderer resources and ru/translation.json.
-  app.asar is expected to be an unpacked directory.
+  Validates and extracts the ASAR archive, patches the extracted renderer resources,
+  rebuilds and verifies a staged ASAR, patches the Electron Fuse in the EXE, then
+  atomically replaces the original app.asar. Original EXE and ASAR are backed up.
 #>
 [CmdletBinding()]
 param(
@@ -27,98 +27,139 @@ function Get-GitBlobSha([string]$Path) {
     finally { $sha.Dispose() }
 }
 
+function Invoke-Asar([string[]]$Arguments) {
+    $output = & npx --yes "@electron/asar" @Arguments 2>&1
+    $code = $LASTEXITCODE
+    $text = ($output | ForEach-Object { "$_" }) -join [Environment]::NewLine
+    if ($code -ne 0) { throw ("Команда @electron/asar завершилась с кодом {0}. {1}" -f $code, $text) }
+    if ($text) { Write-Host $text }
+}
+
 $ExePath = Join-Path $InstallRoot "Flydigi Space Station.exe"
-$AppDir = Join-Path $InstallRoot "resources\app.asar"
-$AssetDir = Join-Path $AppDir ".vite\renderer\main_window\assets"
-$RuDir = Join-Path $AppDir ".vite\renderer\main_window\locales\ru"
+$ResourcesDir = Join-Path $InstallRoot "resources"
+$AsarPath = Join-Path $ResourcesDir "app.asar"
 $VersionRoot = Join-Path $ResourceRoot "Version\5.1.0.13"
 $SourceAssets = Join-Path $VersionRoot "assets"
-$SourceRu = Join-Path $VersionRoot "locales\ru"
+$SourceTranslation = Join-Path $VersionRoot "locales\ru\translation.json"
 $FuseScript = Join-Path $ResourceRoot "tools\Disable-FSS5-AsarCheck.ps1"
 
-$files = @(
-    @{ Source = (Join-Path $SourceAssets "index-CLoJfle1.js"); Destination = (Join-Path $AssetDir "index-CLoJfle1.js") },
-    @{ Source = (Join-Path $SourceAssets "XHapticsPage-CTJ4efRf.js"); Destination = (Join-Path $AssetDir "XHapticsPage-CTJ4efRf.js") },
-    @{ Source = (Join-Path $SourceAssets "XHapticsPage-BAPphTTC.css"); Destination = (Join-Path $AssetDir "XHapticsPage-BAPphTTC.css") },
-    @{ Source = (Join-Path $SourceRu "translation.json"); Destination = (Join-Path $RuDir "translation.json") }
+$assetFiles = @(
+    @{ Name = "index-CLoJfle1.js"; Relative = ".vite\renderer\main_window\assets\index-CLoJfle1.js"; Source = (Join-Path $SourceAssets "index-CLoJfle1.js") },
+    @{ Name = "XHapticsPage-CTJ4efRf.js"; Relative = ".vite\renderer\main_window\assets\XHapticsPage-CTJ4efRf.js"; Source = (Join-Path $SourceAssets "XHapticsPage-CTJ4efRf.js") },
+    @{ Name = "XHapticsPage-BAPphTTC.css"; Relative = ".vite\renderer\main_window\assets\XHapticsPage-BAPphTTC.css"; Source = (Join-Path $SourceAssets "XHapticsPage-BAPphTTC.css") }
 )
+$expectedGitBlobs = @{
+    "index-CLoJfle1.js" = @("da71c13967da50070e4e8b103d152c955dce2dc3", "83bdc83721df01a12a30b7dc0f956c4c439f996c")
+    "XHapticsPage-CTJ4efRf.js" = @("14f81f103da9cab6c8e02c0df9b1f0ba58047e83", "19ce7cdc02bda85a1064430b3c0f55a449fde461")
+    "XHapticsPage-BAPphTTC.css" = @("bc33122ec272b9c11ae0b241a5eadc368074f41b", "b0735b0d84ca2a3e9171a9a074b3d43d2212185d")
+}
+
+$workRoot = $null
+$backupRoot = $null
+$asarBackup = $null
+$stagedAsar = $null
+$archiveReplaced = $false
 
 try {
+    if ($PSVersionTable.PSVersion.Major -lt 7) { Fail "Требуется PowerShell 7 или новее." }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Fail "Запустите PowerShell 7 от имени администратора." }
     if (-not (Test-Path -LiteralPath $InstallRoot -PathType Container)) { Fail "Не найден каталог установки: $InstallRoot" }
-    if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) { Fail "Не найден Flydigi Space Station.exe: $ExePath" }
-    if (-not (Test-Path -LiteralPath $AppDir -PathType Container)) { Fail "resources\app.asar должен быть распакованным каталогом. Архив app.asar этим установщиком не изменяется." }
-    if (-not (Test-Path -LiteralPath $AssetDir -PathType Container)) { Fail "Не найден каталог renderer assets: $AssetDir" }
+    if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) { Fail "Не найден EXE: $ExePath" }
+    if (-not (Test-Path -LiteralPath $AsarPath -PathType Leaf)) { Fail "Не найден архив app.asar: $AsarPath" }
     if (-not (Test-Path -LiteralPath $FuseScript -PathType Leaf)) { Fail "Не найден скрипт обработки EXE: $FuseScript" }
-
-    foreach ($file in $files) {
-        if (-not (Test-Path -LiteralPath $file.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($file.Source)" }
+    if (-not (Test-Path -LiteralPath $SourceTranslation -PathType Leaf)) { Fail "Не найден translation.json: $SourceTranslation" }
+    foreach ($asset in $assetFiles) {
+        if (-not (Test-Path -LiteralPath $asset.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($asset.Source)" }
     }
-    $expectedGitBlobs = @{
-        "index-CLoJfle1.js" = @("da71c13967da50070e4e8b103d152c955dce2dc3", "83bdc83721df01a12a30b7dc0f956c4c439f996c")
-        "XHapticsPage-CTJ4efRf.js" = @("14f81f103da9cab6c8e02c0df9b1f0ba58047e83", "19ce7cdc02bda85a1064430b3c0f55a449fde461")
-        "XHapticsPage-BAPphTTC.css" = @("bc33122ec272b9c11ae0b241a5eadc368074f41b", "b0735b0d84ca2a3e9171a9a074b3d43d2212185d")
-    }
-    foreach ($file in $files[0..2]) {
-        if (-not (Test-Path -LiteralPath $file.Destination -PathType Leaf)) { Fail "Не найден целевой JS/CSS ресурс. Возможно, установлена другая версия или изменились имена файлов: $($file.Destination)" }
-        $targetName = Split-Path -Leaf $file.Destination
-        $actualBlob = Get-GitBlobSha -Path $file.Destination
-        if ($actualBlob -notin $expectedGitBlobs[$targetName]) {
-            Fail "Контрольный Git SHA не совпадает для $targetName. Это не исходный или уже пропатченный ресурс версии 5.1.0.13; файл не будет перезаписан."
-        }
-    }
-    if (-not (Test-Path -LiteralPath $RuDir -PathType Container)) {
-        New-Item -ItemType Directory -Path $RuDir -Force | Out-Null
-    }
+    if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Fail "Не найден npx. Установите Node.js с npm и добавьте его в PATH." }
+    $pwsh = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+    if (-not $pwsh) { Fail "Не найден PowerShell 7 (pwsh.exe)." }
 
     $processName = [IO.Path]::GetFileNameWithoutExtension($ExePath)
     if (Get-Process -Name $processName -ErrorAction SilentlyContinue) { Fail "Полностью закройте Flydigi Space Station перед установкой патча." }
 
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Fail "Запустите PowerShell 7 от имени администратора." }
-
-    $pwsh = Get-Command pwsh.exe -ErrorAction SilentlyContinue
-    if (-not $pwsh) { Fail "Не найден PowerShell 7 (pwsh.exe)." }
-
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $backupRoot = Join-Path $InstallRoot "FSS5-RU-backup-$stamp"
     New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    $exeBackup = Join-Path $backupRoot "Flydigi Space Station.exe"
+    $asarBackup = Join-Path $backupRoot "app.asar"
+    Copy-Item -LiteralPath $ExePath -Destination $exeBackup
+    Copy-Item -LiteralPath $AsarPath -Destination $asarBackup
 
-    Write-Host "Подготовка полного патча FSS5 5.1.0.13" -ForegroundColor Cyan
-    Write-Host "EXE: $ExePath"
-    Write-Host "Ресурсы: $AppDir"
-    Write-Host "Резервные копии: $backupRoot"
+    $workRoot = Join-Path ([IO.Path]::GetTempPath()) ("FSS5-RU-" + [guid]::NewGuid().ToString("N"))
+    $extractDir = Join-Path $workRoot "extracted"
+    $verifyDir = Join-Path $workRoot "verify"
+    $stagedAsar = Join-Path $ResourcesDir "app.asar.fss5ru.tmp"
+    New-Item -ItemType Directory -Path $workRoot -Force | Out-Null
 
-    Write-Host ([Environment]::NewLine + "Этап 1/2. Обработка Flydigi Space Station.exe...") -ForegroundColor Cyan
-    & $pwsh.Source -NoProfile -ExecutionPolicy Bypass -File $FuseScript -ExePath $ExePath
-    if ($LASTEXITCODE -ne 0) { Fail "Патч EXE завершился с кодом $LASTEXITCODE. Ресурсы приложения не изменялись." }
+    Write-Host "Этап 1/5. Проверка и распаковка app.asar..." -ForegroundColor Cyan
+    Invoke-Asar -Arguments @("extract", $AsarPath, $extractDir)
 
-    Write-Host ([Environment]::NewLine + "Этап 2/2. Установка русифицированных ресурсов...") -ForegroundColor Cyan
-    foreach ($file in $files) {
-        $relative = $file.Destination.Substring($AppDir.Length).TrimStart('\')
-        $backupPath = Join-Path $backupRoot $relative
-        $backupParent = Split-Path -Parent $backupPath
-        New-Item -ItemType Directory -Path $backupParent -Force | Out-Null
-        if (Test-Path -LiteralPath $file.Destination -PathType Leaf) {
-            Copy-Item -LiteralPath $file.Destination -Destination $backupPath -Force
+    Write-Host "Этап 2/5. Проверка ресурсов версии 5.1.0.13..." -ForegroundColor Cyan
+    foreach ($asset in $assetFiles) {
+        $target = Join-Path $extractDir $asset.Relative
+        if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { Fail "Внутри app.asar не найден ресурс: $($asset.Relative)" }
+        $actualBlob = Get-GitBlobSha -Path $target
+        if ($actualBlob -notin $expectedGitBlobs[$asset.Name]) {
+            Fail "Git SHA ресурса $($asset.Name) не соответствует официальной или уже пропатченной версии 5.1.0.13. Архив не изменён."
         }
-        Copy-Item -LiteralPath $file.Source -Destination $file.Destination -Force
-        Write-Host "Установлен: $relative" -ForegroundColor Green
     }
 
-    Write-Host ([Environment]::NewLine + "Проверка установленных файлов...") -ForegroundColor Cyan
-    foreach ($file in $files) {
-        $sourceHash = (Get-FileHash -LiteralPath $file.Source -Algorithm SHA256).Hash
-        $targetHash = (Get-FileHash -LiteralPath $file.Destination -Algorithm SHA256).Hash
-        if ($sourceHash -ne $targetHash) { Fail "Контрольная сумма не совпадает после копирования: $($file.Destination)" }
+    Write-Host "Этап 3/5. Внесение русификации в распакованные ресурсы..." -ForegroundColor Cyan
+    foreach ($asset in $assetFiles) {
+        $target = Join-Path $extractDir $asset.Relative
+        Copy-Item -LiteralPath $asset.Source -Destination $target -Force
+        Write-Host "Подготовлен: $($asset.Relative)" -ForegroundColor Green
+    }
+    $ruDir = Join-Path $extractDir ".vite\renderer\main_window\locales\ru"
+    New-Item -ItemType Directory -Path $ruDir -Force | Out-Null
+    Copy-Item -LiteralPath $SourceTranslation -Destination (Join-Path $ruDir "translation.json") -Force
+
+    Write-Host "Этап 4/5. Сборка и проверка нового app.asar..." -ForegroundColor Cyan
+    Invoke-Asar -Arguments @("pack", $extractDir, $stagedAsar)
+    Invoke-Asar -Arguments @("extract", $stagedAsar, $verifyDir)
+    foreach ($asset in $assetFiles) {
+        $verified = Join-Path $verifyDir $asset.Relative
+        if (-not (Test-Path -LiteralPath $verified -PathType Leaf)) { Fail "Проверка собранного архива: отсутствует $($asset.Relative)" }
+        $sourceHash = (Get-FileHash -LiteralPath $asset.Source -Algorithm SHA256).Hash
+        $resultHash = (Get-FileHash -LiteralPath $verified -Algorithm SHA256).Hash
+        if ($sourceHash -ne $resultHash) { Fail "Проверка собранного архива не пройдена: $($asset.Name)" }
+    }
+    $verifiedTranslation = Join-Path $verifyDir ".vite\renderer\main_window\locales\ru\translation.json"
+    if (-not (Test-Path -LiteralPath $verifiedTranslation -PathType Leaf)) { Fail "В собранном архиве отсутствует locales/ru/translation.json." }
+    $translationHash = (Get-FileHash -LiteralPath $SourceTranslation -Algorithm SHA256).Hash
+    if ($translationHash -ne (Get-FileHash -LiteralPath $verifiedTranslation -Algorithm SHA256).Hash) { Fail "Проверка translation.json не пройдена." }
+
+    Write-Host "Этап 5/5. Патч EXE и замена app.asar..." -ForegroundColor Cyan
+    & $pwsh.Source -NoProfile -ExecutionPolicy Bypass -File $FuseScript -ExePath $ExePath
+    if ($LASTEXITCODE -ne 0) { Fail "Патч EXE завершился с кодом $LASTEXITCODE. Исходный app.asar сохранён." }
+
+    if (Test-Path -LiteralPath $stagedAsar) {
+        Move-Item -LiteralPath $stagedAsar -Destination $AsarPath -Force
+        $archiveReplaced = $true
+    } else {
+        Fail "Не найден собранный временный app.asar."
     }
 
-    Write-Host ([Environment]::NewLine + "Патч FSS5 5.1.0.13 установлен.") -ForegroundColor Green
-    Write-Host "Изменены: EXE Fuse, основной JS, X-Haptics JS/CSS и ru\translation.json."
-    Write-Host "Оригинальные ресурсы сохранены в: $backupRoot"
+    Write-Host ([Environment]::NewLine + "Патч FSS5 5.1.0.13 успешно собран и установлен в resources\app.asar.") -ForegroundColor Green
+    Write-Host "Резервная копия EXE и исходного app.asar: $backupRoot"
     Write-Host "Перезапустите Flydigi Space Station."
 }
 catch {
+    if ($archiveReplaced -and $asarBackup -and (Test-Path -LiteralPath $asarBackup)) {
+        try { Copy-Item -LiteralPath $asarBackup -Destination $AsarPath -Force } catch { Write-Host ("Не удалось автоматически восстановить app.asar: " + $_.Exception.Message) -ForegroundColor Red }
+    }
     Write-Host ([Environment]::NewLine + "ОШИБКА: " + $_.Exception.Message) -ForegroundColor Red
+    if ($backupRoot) { Write-Host "Резервные копии: $backupRoot" }
     exit 1
+}
+finally {
+    if ($workRoot -and (Test-Path -LiteralPath $workRoot)) {
+        Remove-Item -LiteralPath $workRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($stagedAsar -and (Test-Path -LiteralPath $stagedAsar)) {
+        Remove-Item -LiteralPath $stagedAsar -Force -ErrorAction SilentlyContinue
+    }
 }
