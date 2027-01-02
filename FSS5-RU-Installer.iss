@@ -84,7 +84,7 @@ begin
     ScriptPath := ExpandConstant('{tmp}\FSS5-RU\Install-FSS5-RU.ps1');
     Params := '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '"';
 
-    if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_HIDE,
+    if not Exec('pwsh.exe', Params, ExpandConstant('{tmp}\FSS5-RU'), SW_SHOW,
       ewWaitUntilTerminated, ResultCode) then
     begin
       MsgBox('Не удалось запустить PowerShell 7 (pwsh.exe).' + #13#10 +
