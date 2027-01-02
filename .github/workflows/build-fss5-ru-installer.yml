@@ -25,6 +25,22 @@ jobs:
         shell: pwsh
         run: choco install innosetup --yes --no-progress
 
+      - name: Prepare portable Node.js and ASAR tool
+        shell: pwsh
+        run: |
+          $runtimeRoot = Join-Path $PWD "Build\Node"
+          New-Item -ItemType Directory -Path $runtimeRoot -Force | Out-Null
+          $nodeCommand = Get-Command node.exe -ErrorAction Stop
+          Copy-Item -LiteralPath $nodeCommand.Source -Destination (Join-Path $runtimeRoot "node.exe") -Force
+          npm install --prefix "$runtimeRoot" --no-save --omit=dev @electron/asar
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to prepare bundled @electron/asar."
+          }
+          $asarCli = Join-Path $runtimeRoot "node_modules\@electron\asar\bin\asar.js"
+          if (-not (Test-Path -LiteralPath $asarCli)) {
+            throw "Bundled @electron/asar CLI was not found."
+          }
+
       - name: Compile installer
         shell: pwsh
         run: |
