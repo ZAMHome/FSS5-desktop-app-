@@ -132,3 +132,9 @@
     padding:18px 14px;
   }
 }
+
+/* Russian profile cards: keep names and descriptions visually separated. */
+.xhv-profile-picker-item{gap:8px;padding:13px 14px}
+.xhv-profile-picker-name{min-height:1.5em;line-height:1.45}
+.xhv-profile-picker-name strong{line-height:1.45}
+.xhv-profile-picker-item small{display:block;margin-top:2px;line-height:1.6;overflow-wrap:anywhere;white-space:normal}
