@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "application_version": "5.1.0.13",
-  "status": "source-extraction",
+  "status": "ready-for-user-test",
   "baseline": {
     "assets/index-CLoJfle1.js": {
       "blob_sha": "da71c13967da50070e4e8b103d152c955dce2dc3",
@@ -79,5 +79,21 @@
       "Verify OnlyLoadAppFromAsar remains Enabled."
     ],
     "note": "Run against the newly installed official EXE for each application update. This operation is separate from app.asar resource patching."
+  },
+  "installer": "Install-FSS5-RU.ps1",
+  "installation": {
+    "exe": "Flydigi Space Station.exe",
+    "resources_root": "resources/app.asar/.vite/renderer/main_window",
+    "mode": "unpacked-app.asar-directory",
+    "steps": [
+      "Run tools/Disable-FSS5-AsarCheck.ps1 against the installed EXE.",
+      "Replace assets/index-CLoJfle1.js with the patched 5.1.0.13 bundle.",
+      "Replace assets/XHapticsPage-CTJ4efRf.js with the patched 5.1.0.13 bundle.",
+      "Replace assets/XHapticsPage-BAPphTTC.css with the patched 5.1.0.13 stylesheet.",
+      "Install locales/ru/translation.json."
+    ],
+    "unchanged_assets": [
+      "assets/i18n-DZBUGHTE.js"
+    ]
   }
 }
