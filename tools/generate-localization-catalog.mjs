@@ -8,7 +8,7 @@ const base = `Version/${version}`;
 const assets = path.join(root, base, "assets");
 const patches = path.join(root, "patches", version);
 const read = p => fs.readFileSync(path.join(root, p), "utf8");
-const esc = value => String(value ?? "").replace(/\\|/g, "\\\\|").replace(/\r?\n/g, "<br>").replace(/</g, "&lt;");
+const esc = value => String(value ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>").replace(/</g, "&lt;");
 const rows = entries => entries.map(([k,v]) => `| \`${esc(k)}\` | ${esc(v)} |`).join("\n");
 const flatten = (obj, prefix = "") => {
   const out = [];
