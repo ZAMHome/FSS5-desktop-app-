@@ -60,8 +60,8 @@ begin
     MsgBox('Несовместимая версия Flydigi Space Station.exe.' + #13#10#13#10 +
       'Обнаружена версия: ' + ActualVersion + #13#10 +
       'Требуется версия: {#AppVersion}' + #13#10#13#10 +
-      'Этот комплект патча предназначен только для Flydigi Space Station {#AppVersion}.' +
-      #13#10 + 'Установка отменена.', mbCriticalError, MB_OK);
+      'Этот комплект патча предназначен только для Flydigi Space Station {#AppVersion}.' + #13#10 +
+      'Установка отменена.', mbCriticalError, MB_OK);
     exit;
   end;
 
