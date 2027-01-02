@@ -276,34 +276,3 @@
   .xhv-standby:not(.xhv-racing-modes){max-height:420px}
 }
 
-
-/* Separate wrapped profile names from their descriptions in the main library. */
-.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-name{
-  display:block;
-  min-height:0;
-  line-height:1.45;
-}
-.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-name strong{
-  display:block;
-  width:100%;
-  max-width:100%;
-  margin:0 0 5px;
-  line-height:1.45;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
-.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-name>em,
-.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-name>svg{
-  display:inline-flex;
-  vertical-align:middle;
-  margin:0 5px 3px 0;
-}
-.xhv-standby:not(.xhv-racing-modes) .xhv-profile-picker-item small{
-  display:block;
-  width:100%;
-  max-width:100%;
-  margin-top:4px;
-  line-height:1.6;
-  white-space:normal;
-  overflow-wrap:anywhere;
-}
