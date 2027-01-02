@@ -39,7 +39,28 @@
   ],
   "notes": [
     "The current Version/5.1.0.13 output files are not modified by extraction.",
-    "This is a separated source layer, not yet a cross-version automatic patcher.",
-    "A future patcher must validate anchors and fail closed when a new official bundle differs."
-  ]
+    "The separated files preserve translation payloads and describe the integration operations, but they are not yet a cross-version automatic patcher.",
+    "A future patcher must validate file fingerprints and anchors and fail closed when a new official bundle differs.",
+    "The source bundle is minified; do not perform blind global replacements or replace parent legal-document textContent."
+  ],
+  "integration": {
+    "desktop": [
+      "Define ruControllerPatch, ruDockPatch, ruKeyboardPatch, ruPrivacy and ruLegalText from the extracted payloads.",
+      "Merge controller X-Haptics resources into ruControllerPatch before refreshing yo.resources.ru.",
+      "Expose ruDockPatch in the dock namespace resource map.",
+      "Expose ruKeyboardPatch in the keyboard namespace and call of.addResourceBundle('ru', sf, ruKeyboardPatch, true, true) for the separate keyboard i18next instance.",
+      "Register ruPrivacy in the privacy locale map and resource loader.",
+      "Merge all three ruLegalTextAdditional payloads into ruLegalText, run prepareLegalTextSource to split headings/body text, then use translateLegalHtml only on exact HTML text nodes.",
+      "Keep the existing English and Chinese resources unchanged."
+    ],
+    "xhaptics": [
+      "Add ruXhapticsText and localizeXhapticsText to XHapticsPage module scope.",
+      "Apply localizeXhapticsText at profile names/descriptions, trigger options, preset labels/descriptions and adapted-game descriptions.",
+      "Use the controller namespace Russian X-Haptics keys as fallback when the Engine supplies an untranslated published label.",
+      "Apply profileNameRenderPatch to the profile-name text node only; do not truncate the underlying profile data."
+    ],
+    "css": [
+      "Append xhaptics-overrides.css to the matching XHapticsPage stylesheet."
+    ]
+  }
 }
