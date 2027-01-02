@@ -27,12 +27,27 @@ function Get-GitBlobSha([string]$Path) {
     finally { $sha.Dispose() }
 }
 
-$NodeExe = Join-Path $ResourceRoot "Runtime\Node\node.exe"
-$AsarCli = Join-Path $ResourceRoot "Runtime\Node\node_modules\@electron\asar\bin\asar.js"
+$NodeRuntimeRoot = Join-Path $ResourceRoot "Runtime\Node"
+$NodeExe = Join-Path $NodeRuntimeRoot "node.exe"
+$AsarPackageJson = Join-Path $NodeRuntimeRoot "node_modules\@electron\asar\package.json"
+$AsarCli = $null
+if (Test-Path -LiteralPath $AsarPackageJson -PathType Leaf) {
+    $asarPackage = Get-Content -LiteralPath $AsarPackageJson -Raw | ConvertFrom-Json
+    $asarBin = $asarPackage.bin
+    if ($asarBin -is [string]) {
+        $asarBinPath = $asarBin
+    } else {
+        $asarBinProperty = $asarBin.PSObject.Properties["asar"]
+        if ($asarBinProperty) { $asarBinPath = [string]$asarBinProperty.Value }
+    }
+    if (-not [string]::IsNullOrWhiteSpace($asarBinPath)) {
+        $AsarCli = Join-Path (Split-Path -Parent $AsarPackageJson) $asarBinPath
+    }
+}
 
 function Invoke-Asar([string[]]$Arguments) {
     if (-not (Test-Path -LiteralPath $NodeExe -PathType Leaf)) { throw "В комплекте установщика не найден Node.js: $NodeExe" }
-    if (-not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { throw "В комплекте установщика не найден @electron/asar: $AsarCli" }
+    if (-not $AsarCli -or -not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { throw "Не удалось определить исполняемый файл @electron/asar по package.json." }
     $output = & $NodeExe $AsarCli @Arguments 2>&1
     $code = $LASTEXITCODE
     $text = ($output | ForEach-Object { "$_" }) -join [Environment]::NewLine
@@ -196,7 +211,7 @@ try {
         if (-not (Test-Path -LiteralPath $asset.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($asset.Source)" }
     }
     if (-not (Test-Path -LiteralPath $NodeExe -PathType Leaf)) { Fail "В комплекте установщика отсутствует Node.js." }
-    if (-not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { Fail "В комплекте установщика отсутствует @electron/asar." }
+    if (-not $AsarCli -or -not (Test-Path -LiteralPath $AsarCli -PathType Leaf)) { Fail "В комплекте установщика отсутствует исполняемый файл @electron/asar." }
     $pwsh = Get-Command pwsh.exe -ErrorAction SilentlyContinue
     if (-not $pwsh) { Fail "Не найден PowerShell 7 (pwsh.exe)." }
 
