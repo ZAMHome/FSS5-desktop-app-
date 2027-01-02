@@ -90,7 +90,32 @@ begin
     end;
   end;
 
-  AppCloseStatus.Caption := 'Приложение ещё работает. Закройте его вручную или повторите попытку.';
+  { Some Electron builds keep running in the system tray after a normal close request.
+    If that happens, force-stop the exact application process so patching can continue. }
+  AppCloseStatus.Caption := 'Приложение не завершилось штатно. Выполняется принудительное закрытие...';
+  AppCloseForm.Update;
+
+  if not Exec(ExpandConstant('{sys}\\taskkill.exe'),
+    '/F /IM "Flydigi Space Station.exe" /T', '', SW_HIDE,
+    ewWaitUntilTerminated, ResultCode) then
+  begin
+    AppCloseStatus.Caption := 'Не удалось завершить приложение. Закройте Flydigi Space Station вручную.';
+    AppCloseForm.Update;
+    exit;
+  end;
+
+  for I := 1 to 20 do
+  begin
+    Sleep(500);
+    if not IsFlydigiRunning() then
+    begin
+      AppCloseConfirmed := True;
+      AppCloseForm.Close;
+      exit;
+    end;
+  end;
+
+  AppCloseStatus.Caption := 'Flydigi Space Station всё ещё работает. Закройте приложение вручную.';
   AppCloseForm.Update;
 end;
 
@@ -123,7 +148,8 @@ begin
       Info.Height := ScaleY(54);
       Info.WordWrap := True;
       Info.Caption := 'Перед установкой русификации необходимо закрыть Flydigi Space Station.' + #13#10 +
-        'Нажмите кнопку ниже, чтобы закрыть приложение и продолжить установку.';
+        'Нажмите кнопку ниже, чтобы закрыть приложение и продолжить установку.' + #13#10 +
+        'Если обычное закрытие не сработает за 15 секунд, процесс будет завершён принудительно.';
 
       AppCloseStatus := TNewStaticText.Create(AppCloseForm);
       AppCloseStatus.Parent := AppCloseForm;
