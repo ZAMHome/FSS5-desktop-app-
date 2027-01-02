@@ -63,6 +63,14 @@ $archiveReplaced = $false
 $fuseStarted = $false
 
 try {
+    # Версия приложения проверяется первой. При несовпадении не выполняются никакие изменения.
+    $actualVersion = (Get-Item -LiteralPath $ExePath).VersionInfo.FileVersion
+    if ([string]::IsNullOrWhiteSpace($actualVersion) -or $actualVersion.Trim() -ne "5.1.0.13") {
+        $shownVersion = if ([string]::IsNullOrWhiteSpace($actualVersion)) { "не удалось определить" } else { $actualVersion.Trim() }
+        Fail "Несовместимая версия Flydigi Space Station.exe: обнаружена $shownVersion, требуется строго 5.1.0.13. Установка отменена."
+    }
+    Write-Host "Версия Flydigi Space Station.exe подтверждена: $actualVersion" -ForegroundColor Green
+
     if ($PSVersionTable.PSVersion.Major -lt 7) { Fail "Требуется PowerShell 7 или новее." }
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
