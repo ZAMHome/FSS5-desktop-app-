@@ -208,3 +208,44 @@
   overflow:visible;
   overflow-wrap:anywhere;
 }
+
+
+/* Give the recommended-profile column more vertical room while keeping
+   the profile creation controls visible at the bottom. */
+.xhv-racing-picker .xhv-racing-modes{
+  max-height:min(850px, calc(100dvh - 150px));
+  min-height:0;
+}
+.xhv-racing-picker .xhv-racing-modes>.xhv-profile-picker-list{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.xhv-racing-picker .xhv-racing-modes .xhv-profile-picker-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+}
+.xhv-racing-picker .xhv-racing-modes .xhv-standby-listfoot{
+  flex:0 0 auto;
+  position:relative;
+  z-index:2;
+}
+
+/* Center the overflow-capabilities tooltip on its game card. */
+.xhv-adapted-types .xhv-tag--more.xhv-compat-tip{
+  margin-inline:auto;
+}
+.xhv-adapted-types .xhv-tag--more.xhv-compat-tip[data-tip]:after{
+  left:50%;
+  right:auto;
+  width:max-content;
+  max-width:min(280px, calc(100vw - 48px));
+  white-space:normal;
+  text-align:center;
+  transform:translate(-50%, 3px);
+}
+.xhv-adapted-types .xhv-tag--more.xhv-compat-tip[data-tip]:hover:after{
+  transform:translate(-50%, 0);
+}
