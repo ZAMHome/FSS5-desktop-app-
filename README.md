@@ -20,6 +20,10 @@
 
 Локализация включает в себя все наработки и исправления перевода, подготовленные ранее для [Flydigi Space Station 4](https://vk.ru/@zamhomegamepad-chernovik-po-perevodu) и веб-версии [Flydigi Space Station 5](https://vk.ru/@zamhomegamepad-flydigi-space-station-5-rasshirenie-dlya-chromeedge-s-ru-lok).
 
+Это связано с тем, что Flydigi Space Station 5 по своей структуре объединяет функциональность и элементы двух поколений приложения — Flydigi Space Station 4 и Flydigi Space Station 5. Поэтому предыдущие наработки по переводу также были учтены и перенесены в новую локализацию.
+
+Локализация для окна настроек X-Haptics находится в процессе шлифовки, то есть местами перевод может быть неточным и\или не вписываться по форматированию.
+
 ## Установка
 
 1. Установите официальную настольную версию Flydigi Space Station.
