@@ -145,3 +145,66 @@
 .xhv-profile-picker-name strong{flex:1 1 150px;min-width:0;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;overflow:visible;line-height:1.4}
 .xhv-profile-picker-name>em,.xhv-profile-picker-name>svg,.xhv-profile-picker-tag,.xhv-profile-picker-using{flex:0 0 auto}
 .xhv-profile-picker-using{margin-left:auto}
+
+
+/* Keep the +N capability badge inside adapted-game cards. */
+.xhv-adapted-info,
+.xhv-adapted-meta,
+.xhv-adapted-types{
+  min-width:0;
+  max-width:100%;
+}
+.xhv-adapted-types{
+  flex-wrap:wrap;
+  align-items:flex-start;
+  row-gap:5px;
+  overflow:visible;
+}
+.xhv-adapted-types .xhv-tag,
+.xhv-adapted-types .xhv-tag--more{
+  flex:0 0 auto;
+  max-width:100%;
+  position:relative;
+  white-space:nowrap;
+}
+.xhv-adapted-types .xhv-tag--more{
+  margin:0;
+}
+
+/* Recommended racing profiles: put the profile name/tag above its description. */
+.xhv-racing-mode .xhv-profile-picker-name{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:5px;
+  width:100%;
+  min-width:0;
+}
+.xhv-racing-mode .xhv-profile-picker-name strong{
+  display:block;
+  flex:none;
+  width:100%;
+  max-width:100%;
+  line-height:1.4;
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+}
+.xhv-racing-mode .xhv-profile-picker-name>em{
+  display:inline-flex;
+  max-width:100%;
+  margin:0;
+  white-space:normal;
+}
+.xhv-racing-mode .xhv-profile-picker-item small,
+.xhv-profile-picker-item.xhv-racing-mode small{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin-top:3px;
+  line-height:1.6;
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+}
