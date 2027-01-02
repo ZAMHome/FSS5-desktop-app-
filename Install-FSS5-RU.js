@@ -126,8 +126,8 @@ function main() {
     if (fuseState(after, "EnableEmbeddedAsarIntegrityValidation") !== "Disabled") die("Не удалось отключить ASAR integrity validation.");
     if (fuseState(after, "OnlyLoadAppFromAsar") !== "Enabled") die("OnlyLoadAppFromAsar изменился; установка отменена.");
 
-    fs.copyFileSync(staged, asar);
     asarTouched = true;
+    fs.copyFileSync(staged, asar);
     if (hash(staged) !== hash(asar)) die("Контроль установленного app.asar не пройден.");
     say("\nРусификация Flydigi Space Station " + VERSION + " успешно установлена.");
     say("Резервные копии сохранены: " + backup);
