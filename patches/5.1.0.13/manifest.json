@@ -104,7 +104,8 @@
     "assets": [
       ".vite/renderer/main_window/assets/index-CLoJfle1.js",
       ".vite/renderer/main_window/assets/XHapticsPage-CTJ4efRf.js",
-      ".vite/renderer/main_window/assets/XHapticsPage-BAPphTTC.css"
+      ".vite/renderer/main_window/assets/XHapticsPage-BAPphTTC.css",
+      ".vite/renderer/main_window/assets/i18n-DZBUGHTE.js"
     ],
     "translation": ".vite/renderer/main_window/locales/ru/translation.json"
   }
