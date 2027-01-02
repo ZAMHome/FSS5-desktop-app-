@@ -109,12 +109,10 @@ begin
   Result := True;
   while IsFlydigiRunning() do
   begin
-    AppCloseForm := CreateCustomForm;
+    AppCloseForm := CreateCustomForm(430, 170, False, False);
     AppCloseConfirmed := False;
     try
       AppCloseForm.Caption := 'Flydigi Space Station запущена';
-      AppCloseForm.ClientWidth := ScaleX(430);
-      AppCloseForm.ClientHeight := ScaleY(170);
       AppCloseForm.Position := poScreenCenter;
 
       Info := TNewStaticText.Create(AppCloseForm);
