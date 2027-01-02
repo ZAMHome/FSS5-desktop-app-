@@ -95,7 +95,7 @@ begin
   AppCloseStatus.Caption := 'Приложение не завершилось штатно. Выполняется принудительное закрытие...';
   AppCloseForm.Update;
 
-  if not Exec(ExpandConstant('{sys}\\taskkill.exe'),
+  if not Exec(ExpandConstant('{sys}\taskkill.exe'),
     '/F /IM "Flydigi Space Station.exe" /T', '', SW_HIDE,
     ewWaitUntilTerminated, ResultCode) then
   begin
