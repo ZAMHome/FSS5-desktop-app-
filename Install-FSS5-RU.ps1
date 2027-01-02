@@ -41,7 +41,12 @@ try {
 
     foreach ($file in $files) {
         if (-not (Test-Path -LiteralPath $file.Source -PathType Leaf)) { Fail "Не найден исходный файл патча: $($file.Source)" }
-        if (-not (Test-Path -LiteralPath $file.Destination -PathType Leaf)) { Fail "Не найден целевой ресурс. Возможно, установлена другая версия или изменились имена файлов: $($file.Destination)" }
+    }
+    foreach ($file in $files[0..2]) {
+        if (-not (Test-Path -LiteralPath $file.Destination -PathType Leaf)) { Fail "Не найден целевой JS/CSS ресурс. Возможно, установлена другая версия или изменились имена файлов: $($file.Destination)" }
+    }
+    if (-not (Test-Path -LiteralPath $RuDir -PathType Container)) {
+        New-Item -ItemType Directory -Path $RuDir -Force | Out-Null
     }
 
     $processName = [IO.Path]::GetFileNameWithoutExtension($ExePath)
@@ -73,7 +78,9 @@ try {
         $backupPath = Join-Path $backupRoot $relative
         $backupParent = Split-Path -Parent $backupPath
         New-Item -ItemType Directory -Path $backupParent -Force | Out-Null
-        Copy-Item -LiteralPath $file.Destination -Destination $backupPath -Force
+        if (Test-Path -LiteralPath $file.Destination -PathType Leaf) {
+            Copy-Item -LiteralPath $file.Destination -Destination $backupPath -Force
+        }
         Copy-Item -LiteralPath $file.Source -Destination $file.Destination -Force
         Write-Host "Установлен: $relative" -ForegroundColor Green
     }
